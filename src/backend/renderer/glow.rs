@@ -134,6 +134,13 @@ impl GlowRenderer {
         }
         Ok(func(&self.glow))
     }
+
+    /// Remove the cached texture for a specific DMA-BUF.
+    ///
+    /// See [`GlesRenderer::remove_dmabuf_texture`] for details.
+    pub fn remove_dmabuf_texture(&mut self, buffer: &Dmabuf) {
+        self.gl.remove_dmabuf_texture(buffer)
+    }
 }
 
 impl GlowFrame<'_, '_> {

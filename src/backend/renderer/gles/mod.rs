@@ -800,6 +800,23 @@ impl GlesRenderer {
         self.gles_cleanup().cleanup(&self.egl, &self.gl);
     }
 
+    /// Remove the cached texture for a specific DMA-BUF.
+    ///
+    /// This should be called when a buffer is being destroyed to ensure
+    /// the texture is cleaned up immediately, rather than waiting for
+    /// the next cleanup() call.
+    ///
+    /// This is particularly important for video playback where each frame
+    /// uses a new buffer - without explicit removal, textures accumulate
+    /// until cleanup() runs after the buffer's Dmabuf is dropped.
+    pub fn remove_dmabuf_texture(&mut self, buffer: &Dmabuf) {
+        if self.dmabuf_cache.remove(&buffer.weak()).is_some() {
+            // Texture was removed, process cleanup to destroy the EGLImage
+            // (assuming this was the last reference to the texture)
+            self.gles_cleanup().cleanup(&self.egl, &self.gl);
+        }
+    }
+
     /// Returns the supported [`Capabilities`](Capability) of this renderer.
     pub fn capabilities(&self) -> &[Capability] {
         &self.capabilities
